@@ -178,6 +178,28 @@ function friendly(e){var n=(e&&e.name)||'';
  if(n==='NotAllowedError'||n==='SecurityError')return 'Microphone permission is off. Allow it in phone settings.';
  if(n==='NotReadableError')return 'Microphone is busy or blocked (NotReadableError). Close other apps using it and try again.';
  return (e&&e.message)?e.message:'Could not start Sindhi voice typing.'}
+var DC={'क':'ڪ','ख':'ک','ग':'گ','घ':'گھ','ङ':'ڱ','च':'چ','छ':'ڇ','ज':'ج','झ':'جھ','ञ':'ڃ','ट':'ٽ','ठ':'ٺ','ड':'ڊ','ढ':'ڍ','ण':'ڻ','त':'ت','थ':'ٿ','द':'د','ध':'ڌ','न':'ن','प':'پ','फ':'ڦ','ब':'ب','भ':'ڀ','म':'م','य':'ي','र':'ر','ल':'ل','ळ':'ل','व':'و','श':'ش','ष':'ش','स':'س','ह':'ه','\u097B':'ڳ','\u097C':'ڄ','\u097E':'ڏ','\u097F':'ٻ','\u0958':'ق','\u0959':'خ','\u095A':'غ','\u095B':'ز','\u095C':'ڙ','\u095D':'ڙ','\u095E':'ف','\u095F':'ي'};
+var NK={'क':'ق','ख':'خ','ग':'غ','ज':'ز','ड':'ڙ','ढ':'ڙ','फ':'ف','य':'ي'};
+var IV={'अ':'ا','आ':'آ','इ':'اِ','ई':'اي','उ':'اُ','ऊ':'او','ए':'اي','ऐ':'اَي','ओ':'او','औ':'اَو'};
+var MT={'ा':'ا','ि':'','ी':'ي','ु':'','ू':'و','े':'ي','ै':'ي','ो':'و','ौ':'و'};
+var WD={'वक्त':'وقت','व\u0958्त':'وقت','कलम':'قلم','कीमत':'قيمت','कबूल':'قبول','कानून':'قانون','कौम':'قوم','अल्लाह':'الله','दुनिया':'دنيا','सलाम':'سلام','इन्सान':'انسان','इंसान':'انسان','मुहब्बत':'محبت','मोहब्बत':'محبت','जिन्दगी':'زندگي','जिंदगी':'زندگي','खबर':'خبر','शहर':'شهر','मुल्क':'ملڪ','खुदा':'خدا','वतन':'وطن'};
+function conv(s){
+ var o='',i=0,c,n;
+ while(i<s.length){c=s[i];n=s[i+1];
+  if(DC[c]!==undefined){if(n==='\u093C'&&NK[c]!==undefined){o+=NK[c];i+=2;continue}o+=DC[c]}
+  else if(IV[c]!==undefined)o+=IV[c];
+  else if(MT[c]!==undefined)o+=MT[c];
+  else if(c==='\u0902')o+='ن';
+  else if(c==='\u0901')o+='ں';
+  else if(c==='\u0903')o+='ه';
+  else if(c==='\u094D'||c==='\u093C'){}
+  else if(c>='\u0966'&&c<='\u096F')o+='۰۱۲۳۴۵۶۷۸۹'[c.charCodeAt(0)-0x966];
+  else o+=c;
+  i++}
+ return o}
+function sd(s){
+ if(!/[\u0900-\u097F]/.test(s))return s;
+ return s.replace(/[\u0900-\u0963\u0966-\u097F]+/g,function(w){var k=w.replace(/\u093C/g,'');return WD[k]!==undefined?WD[k]:conv(w)}).replace(/\u0964/g,'۔').replace(/,/g,'،').replace(/\?/g,'؟')}
 async function sstart(){
  setOn(true,'Connecting…');
  try{
@@ -193,8 +215,8 @@ async function sstart(){
   var b=fresh(),c=M.Scribe.connect({token:j.token,modelId:'scribe_v3_live',languageCode:'snd',commitStrategy:M.CommitStrategy.VAD,vadSilenceThresholdSecs:0.8,microphone:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
   SS.conn=c;
   c.on(M.RealtimeEvents.SESSION_STARTED,function(){if(on)setOn(true)});
-  c.on(M.RealtimeEvents.PARTIAL_TRANSCRIPT,function(d){ta.value=b+d.text;count();ta.scrollTop=ta.scrollHeight});
-  c.on(M.RealtimeEvents.COMMITTED_TRANSCRIPT,function(d){b=b+d.text+' ';ta.value=b;count();ta.scrollTop=ta.scrollHeight});
+  c.on(M.RealtimeEvents.PARTIAL_TRANSCRIPT,function(d){ta.value=b+sd(d.text);count();ta.scrollTop=ta.scrollHeight});
+  c.on(M.RealtimeEvents.COMMITTED_TRANSCRIPT,function(d){b=b+sd(d.text)+' ';ta.value=b;count();ta.scrollTop=ta.scrollHeight});
   c.on(M.RealtimeEvents.ERROR,function(e){stop(e&&typeof e.error==='string'?e.error:'Sindhi voice typing stopped. Tap the microphone to try again.')});
   c.on(M.RealtimeEvents.CLOSE,function(){if(on)stop()});
   SS.t=setTimeout(function(){stop('Stopped after 3 minutes. Tap the microphone to continue.')},180000);
