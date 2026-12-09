@@ -18,6 +18,32 @@ jobs:
       - run: npm install
       - run: npx cap add android
       - name: Add microphone permissions
+      - name: Grant WebView audio permission in MainActivity
+    run: |
+      MAIN_JAVA=$(find android/app/src/main/java -name "MainActivity.java" | head -n 1)
+      PKG=$(grep -m1 '^package ' "$MAIN_JAVA" | sed 's/package //;s/;//')
+      cat <<EOF > "$MAIN_JAVA"
+$PKG
+import android.os.Bundle;
+import android.webkit.PermissionRequest;
+import android.webkit.WebChromeClient;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+  @Override
+  public void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    if (getBridge() != null && getBridge().getWebView() != null) {
+      getBridge().getWebView().setWebChromeClient(new WebChromeClient() {
+        @Override
+        public void onPermissionRequest(final PermissionRequest request) {
+          runOnUiThread(() -> request.grant(request.getResources()));
+        }
+      });
+    }
+  }
+}
+EOF
         run: |
           sed -i 's#</manifest>#<uses-permission android:name="android.permission.RECORD_AUDIO"/><queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries></manifest>#' android/app/src/main/AndroidManifest.xml
       - run: npx cap sync android
