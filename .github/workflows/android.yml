@@ -18,12 +18,14 @@ jobs:
       - run: npm install
       - run: npx cap add android
       - name: Add microphone permissions
+        run: |
+          sed -i 's#</manifest>#<uses-permission android:name="android.permission.RECORD_AUDIO"/><queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries></manifest>#' android/app/src/main/AndroidManifest.xml
       - name: Grant WebView audio permission in MainActivity
-    run: |
-      MAIN_JAVA=$(find android/app/src/main/java -name "MainActivity.java" | head -n 1)
-      PKG=$(grep -m1 '^package ' "$MAIN_JAVA" | sed 's/package //;s/;//')
-      cat <<EOF > "$MAIN_JAVA"
-$PKG
+        run: |
+          MAIN_JAVA=$(find android/app/src/main/java -name "MainActivity.java" | head -n 1)
+          PKG_LINE=$(grep -m1 '^package ' "$MAIN_JAVA")
+          cat <<EOF > "$MAIN_JAVA"
+$PKG_LINE
 import android.os.Bundle;
 import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
@@ -44,8 +46,6 @@ public class MainActivity extends BridgeActivity {
   }
 }
 EOF
-        run: |
-          sed -i 's#</manifest>#<uses-permission android:name="android.permission.RECORD_AUDIO"/><queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries></manifest>#' android/app/src/main/AndroidManifest.xml
       - run: npx cap sync android
       - run: cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
