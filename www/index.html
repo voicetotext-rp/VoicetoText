@@ -219,11 +219,26 @@ var SS={conn:null,t:0};
 async function sstart(){
  setOn(true,'Connecting…');
  try{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+   throw new Error('Microphone API is not available in this WebView.');
+  }
+  var testStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  testStream.getTracks().forEach(function(t){t.stop()});
+  if(!on)return;
+
   var M=await import('https://cdn.jsdelivr.net/npm/@elevenlabs/client/+esm');
   var r=await fetch((window.VTT_API||'')+'/api/scribe-token'),j=await r.json();
   if(!r.ok||!j.token)throw new Error(j.error||'Sindhi service is not reachable.');
   if(!on)return;
-  var b=fresh(),c=M.Scribe.connect({token:j.token,modelId:'scribe_v3_live',languageCode:'snd',commitStrategy:M.CommitStrategy.VAD,vadSilenceThresholdSecs:0.8,microphone:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+
+  var b=fresh(),c=M.Scribe.connect({
+   token:j.token,
+   modelId:'scribe_v3_live',
+   languageCode:'snd',
+   commitStrategy:M.CommitStrategy.VAD,
+   vadSilenceThresholdSecs:0.8,
+   microphone:true
+  });
   SS.conn=c;
   c.on(M.RealtimeEvents.SESSION_STARTED,function(){if(on)setOn(true)});
   c.on(M.RealtimeEvents.PARTIAL_TRANSCRIPT,function(d){ta.value=b+d.text;count();ta.scrollTop=ta.scrollHeight});
@@ -231,7 +246,10 @@ async function sstart(){
   c.on(M.RealtimeEvents.ERROR,function(e){stop(e&&typeof e.error==='string'?e.error:'Sindhi voice typing stopped. Tap the microphone to try again.')});
   c.on(M.RealtimeEvents.CLOSE,function(){if(on)stop()});
   SS.t=setTimeout(function(){stop('Stopped after 3 minutes. Tap the microphone to continue.')},180000);
- }catch(e){setOn(false,e&&e.message?e.message:'Could not start Sindhi voice typing.')}
+ }catch(e){
+  var label=(e&&e.name)?(e.name+(e.message?': '+e.message:'')):(e&&e.message?e.message:'Could not start Sindhi voice typing.');
+  setOn(false,label);
+ }
 }
 mic.addEventListener('click',function(){on?stop():start()});
 function txt(){return ta.value.trim()}
