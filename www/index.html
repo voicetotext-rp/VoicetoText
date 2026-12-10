@@ -90,6 +90,8 @@ main{position:relative;flex:1;display:flex;flex-direction:column;gap:14px;margin
 <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-fix" viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
 </defs></svg>
 
 <header class="top">
@@ -125,6 +127,8 @@ main{position:relative;flex:1;display:flex;flex-direction:column;gap:14px;margin
 <aside class="sheet" id="moreSheet" aria-label="More actions"><div class="grab"></div>
 <button class="row" id="dl"><svg class="ic"><use href="#i-down"/></svg>Download as .txt</button>
 <button class="row" id="gmail"><svg class="ic"><use href="#i-mail"/></svg>Send via Gmail</button>
+<button class="row" id="fix"><svg class="ic"><use href="#i-fix"/></svg>Fix Sindhi spelling (AI)</button>
+<button class="row" id="undo"><svg class="ic"><use href="#i-undo"/></svg>Undo spelling fix</button>
 <button class="row danger" id="clear"><svg class="ic"><use href="#i-trash"/></svg>Clear text</button>
 </aside>
 <aside class="sheet" id="notesSheet" aria-label="Saved notes"><div class="grab"></div>
@@ -139,14 +143,14 @@ var ta=$('text'),mic=$('mic'),st=$('status'),pill=$('pill');
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 var NP=(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())?window.Capacitor.Plugins.SpeechRecognition:null;
 var cur={l:'en-US',d:'ltr',c:'en',n:'English'},rec=null,on=false,base='',notes=[],IDLE='Tap the microphone to speak';
-var SS={conn:null,t:0};
+var SS={conn:null,t:0,raw:'',last:'',base0:'',undo:null};
 if(!SR&&!NP){$('warn').hidden=false;mic.disabled=true}
 function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('show')},2200)}
 function count(){var v=ta.value.trim();$('count').textContent=(v?v.split(/\s+/).length:0)+' words'}
 ta.addEventListener('input',count);
 function setOn(v,msg){on=v;mic.classList.toggle('on',v);pill.classList.toggle('live',v);mic.setAttribute('aria-label',v?'Stop recording':'Start recording');st.textContent=msg||(v?'Listening…':IDLE)}
 function stop(msg){setOn(false,msg);clearTimeout(SS.t);
- if(SS.conn){try{SS.conn.close()}catch(x){}SS.conn=null;return}
+ if(SS.conn){try{SS.conn.close()}catch(x){}SS.conn=null;endSindhi();return}
  try{NP?NP.stop():rec&&rec.stop()}catch(x){}}
 document.querySelectorAll('.seg button').forEach(function(b){b.addEventListener('click',function(){
  if(on)stop();
@@ -214,16 +218,24 @@ async function sstart(){
   var r=await fetch((window.VTT_API||'')+'/api/scribe-token'),j=await r.json();
   if(!r.ok||!j.token)throw new Error(j.error||'Sindhi service is not reachable.');
   if(!on)return;
-  var b=fresh(),c=M.Scribe.connect({token:j.token,modelId:'scribe_v3_live',languageCode:'snd',commitStrategy:M.CommitStrategy.VAD,vadSilenceThresholdSecs:0.8,microphone:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  var b=fresh();SS.base0=b;SS.raw='';SS.last='';var c=M.Scribe.connect({token:j.token,modelId:'scribe_v3_live',languageCode:'snd',commitStrategy:M.CommitStrategy.VAD,vadSilenceThresholdSecs:0.8,microphone:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
   SS.conn=c;
   c.on(M.RealtimeEvents.SESSION_STARTED,function(){if(on)setOn(true)});
-  c.on(M.RealtimeEvents.PARTIAL_TRANSCRIPT,function(d){ta.value=b+sd(d.text);count();ta.scrollTop=ta.scrollHeight});
-  c.on(M.RealtimeEvents.COMMITTED_TRANSCRIPT,function(d){b=b+sd(d.text)+' ';ta.value=b;count();ta.scrollTop=ta.scrollHeight});
+  c.on(M.RealtimeEvents.PARTIAL_TRANSCRIPT,function(d){SS.last=d.text;ta.value=b+sd(d.text);count();ta.scrollTop=ta.scrollHeight});
+  c.on(M.RealtimeEvents.COMMITTED_TRANSCRIPT,function(d){SS.raw+=d.text+' ';SS.last='';b=b+sd(d.text)+' ';ta.value=b;count();ta.scrollTop=ta.scrollHeight});
   c.on(M.RealtimeEvents.ERROR,function(e){stop(e&&typeof e.error==='string'?e.error:'Sindhi voice typing stopped. Tap the microphone to try again.')});
   c.on(M.RealtimeEvents.CLOSE,function(){if(on)stop()});
   SS.t=setTimeout(function(){stop('Stopped after 3 minutes. Tap the microphone to continue.')},180000);
  }catch(e){setOn(false,friendly(e))}
 }
+function fixText(raw,prefix,manual){
+ var snap=ta.value;st.textContent='Fixing spelling…';
+ return fetch((window.VTT_API||'')+'/api/fix-sindhi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:raw})})
+ .then(function(r){return r.json().then(function(j){if(!r.ok||!j.text)throw new Error(j.error||'');return j})})
+ .then(function(j){if(ta.value!==snap){st.textContent=IDLE;return}
+  SS.undo=snap;ta.value=(prefix||'')+j.text;count();ta.scrollTop=ta.scrollHeight;st.textContent=IDLE;toast('Spelling fixed')})
+ .catch(function(e){st.textContent=IDLE;var m=(e&&e.message)||'';if(/not set up/.test(m)){if(manual)toast('AI spelling fix is not turned on')}else toast('Could not fix spelling')})}
+function endSindhi(){var raw=(SS.raw+' '+SS.last).trim();SS.raw='';SS.last='';if(raw)fixText(raw,SS.base0)}
 mic.addEventListener('click',function(){on?stop():start()});
 function txt(){return ta.value.trim()}
 $('copy').onclick=function(){if(!txt())return toast('Nothing to copy');
@@ -241,6 +253,8 @@ $('dl').onclick=function(){closeSheets();if(!txt())return toast('Nothing to down
  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+txt()],{type:'text/plain;charset=utf-8'}));a.download='voice-note-'+Date.now()+'.txt';document.body.appendChild(a);a.click();a.remove()};
 $('gmail').onclick=function(){closeSheets();if(!txt())return toast('Nothing to send');
  window.open('https://mail.google.com/mail/?view=cm&fs=1&su='+encodeURIComponent('Voice note')+'&body='+encodeURIComponent(txt()),'_blank','noopener')};
+$('fix').onclick=function(){closeSheets();if(!txt())return toast('Nothing to fix');fixText(txt(),'',true)};
+$('undo').onclick=function(){closeSheets();if(SS.undo==null)return toast('Nothing to undo');ta.value=SS.undo;SS.undo=null;count()};
 $('clear').onclick=function(){closeSheets();if(on)stop();ta.value='';base='';count()};
 function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function persist(){try{localStorage.setItem('vtt-notes',JSON.stringify(notes))}catch(x){}}
