@@ -1,81 +1,96 @@
 <!DOCTYPE html>
-<html lang="en" data-lang="en">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Voice to Text</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#070B14">
+<meta name="theme-color" content="#0A0F14">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;500&family=Noto+Nastaliq+Urdu:wght@400;500&display=swap">
 <style>
-:root{--bg:#070B14;--surf:#0E1626;--ink:#E8F1F0;--mute:#8CA0A6;--line:#192836;--brand:#14B8A6;--bt:#5EEAD4;--bi:#03211D;--soft:#11303A;--tint:#0B2B2E;--rec:#FF5A5F;color-scheme:dark}
+:root{--bg:#0A0F14;--surf:#111A21;--surf2:#17232C;--line:#22313C;--ink:#E9F1F3;--mute:#8DA2AD;--brand:#14B8A6;--bt:#5EEAD4;--bi:#041F1B;--soft:#12302F;--rec:#FF5A5F;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
 html,body{height:100%}
-html{background:linear-gradient(180deg,var(--tint) 0,var(--bg) 380px) no-repeat,var(--bg)}
-body{margin:0 auto;max-width:640px;color:var(--ink);font:400 16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+body{margin:0 auto;max-width:640px;background:var(--bg);color:var(--ink);font:400 16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
 [hidden]{display:none!important}
-.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,textarea:focus-visible{outline:3px solid var(--bt);outline-offset:2px}
-.top{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 62px;background:linear-gradient(135deg,#0F4A4C,#0A2C38);color:#fff;border-radius:0 0 30px 30px}
-.top::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 15% 130%,rgba(94,234,212,.14) 0 36%,transparent 37%),radial-gradient(circle at 95% -30%,rgba(94,234,212,.10) 0 32%,transparent 33%)}
-.top>*{position:relative}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.appbar{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 6px}
 .brand{display:flex;align-items:center;gap:10px}
-.mark{width:36px;height:36px;border-radius:11px;background:var(--brand);color:var(--bi);display:grid;place-items:center}
-h1{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em}
-.icon{position:relative;width:44px;height:44px;border-radius:50%;border:0;background:none;color:#fff;display:grid;place-items:center}
-.icon:active{background:rgba(255,255,255,.15)}
-.badge{position:absolute;top:4px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--brand);color:var(--bi);font-size:11px;font-weight:600;display:grid;place-items:center;padding:0 5px}
-main{position:relative;flex:1;display:flex;flex-direction:column;gap:14px;margin-top:-46px;padding:8px 16px 16px;min-height:0}
+.mark{width:34px;height:34px;border-radius:10px;background:var(--brand);color:var(--bi);display:grid;place-items:center}
+h1{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em}
+.icon{position:relative;width:44px;height:44px;border-radius:50%;border:0;background:none;display:grid;place-items:center;color:var(--ink)}
+.icon:active{background:var(--surf2)}
+.badge{position:absolute;top:5px;right:3px;min-width:17px;height:17px;border-radius:9px;background:var(--brand);color:var(--bi);font-size:10.5px;font-weight:600;display:grid;place-items:center;padding:0 5px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:6px 16px 0;padding:4px;background:var(--surf);border:1px solid var(--line);border-radius:14px}
+.tabs button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:0;border-radius:10px;background:none;color:var(--mute);font-size:15px;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--surf2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.tabs button[aria-selected=true] .ic{color:var(--bt)}
+.view{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+#vDictate{padding-bottom:12px}
 .warn{padding:12px 14px;border-radius:12px;background:var(--soft);font-size:14px}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:var(--surf);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
-.seg button{min-height:46px;border:0;border-radius:10px;background:none;color:var(--mute);font-size:17px;font-weight:500;font-family:Inter,"Noto Naskh Arabic","Noto Sans Arabic",system-ui,sans-serif}
-.seg button[aria-checked=true]{background:var(--brand);color:var(--bi)}
-.paper{flex:1;display:flex;flex-direction:column;min-height:240px;background:var(--surf);border-top:3px solid var(--brand);border-radius:18px;box-shadow:0 12px 32px rgba(0,0,0,.4);overflow:hidden}
-#text{flex:1;width:100%;border:0;resize:none;background:none;color:var(--ink);padding:18px 18px 8px;font:400 18px/1.75 Inter,system-ui,sans-serif;outline:0}
-#text::placeholder{color:var(--mute)}
-#text[lang=ur]{font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic","Noto Sans Arabic",system-ui,sans-serif;font-size:20px;line-height:2.4}
-#text[lang=sd]{font-family:"Noto Naskh Arabic","Noto Sans Arabic","Noto Nastaliq Urdu",system-ui,sans-serif;font-size:21px;line-height:2.1}
-.foot{display:flex;justify-content:space-between;padding:10px 18px;background:var(--soft);font-size:13px;font-weight:500}
-.dock{position:sticky;bottom:0;background:var(--surf);border-top:1px solid var(--line);border-radius:24px 24px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.5);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
-.pill{display:flex;align-items:center;justify-content:center;gap:8px;width:max-content;max-width:100%;margin:0 auto 4px;padding:4px 16px;min-height:28px;border-radius:99px;background:var(--soft);font-size:14px;text-align:center}
-.pill.live{background:color-mix(in srgb,var(--rec) 16%,var(--surf));color:var(--rec);font-weight:500}
-.eq{display:none;gap:3px;align-items:center;height:14px}.pill.live .eq{display:flex}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--surf);border:1px solid var(--line);border-radius:14px}
+.seg button{min-height:44px;border:0;border-radius:10px;background:none;color:var(--mute);font-size:16px;font-weight:500}
+.seg button[aria-checked=true]{background:var(--brand);color:var(--bi);font-weight:600}
+.card{display:flex;flex-direction:column;background:var(--surf);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.grow{flex:1;min-height:200px}
+.txt{width:100%;flex:1;border:0;resize:none;background:none;color:var(--ink);padding:16px 16px 8px;font:400 18px/1.7 Inter,system-ui,sans-serif;outline:0}
+.txt::placeholder{color:var(--mute)}
+.txt[lang=ur]{font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic","Noto Sans Arabic",system-ui,sans-serif;font-size:20px;line-height:2.4}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px 8px 16px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+.dirbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.dl{padding:12px;text-align:center;font-weight:600;background:var(--surf);border:1px solid var(--line);border-radius:12px;font-family:Inter,"Noto Naskh Arabic","Noto Sans Arabic",system-ui,sans-serif}
+.swap{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surf2);color:var(--bt);display:grid;place-items:center}
+.swap:active{transform:rotate(180deg)}
+.tin{min-height:150px}
+.outtext{flex:1;min-height:130px;padding:16px;font-size:18px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.outtext[lang=ur]{font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic","Noto Sans Arabic",system-ui,sans-serif;font-size:20px;line-height:2.4}
+.outtext.ph{color:var(--mute)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surf2);font-size:13.5px;font-weight:500;color:var(--ink)}
+.chip .ic{width:18px;height:18px;color:var(--bt)}
+.chip.quiet{background:none;border-color:transparent;color:var(--mute)}
+.micS{width:44px;height:44px;border-radius:50%;border:0;background:var(--surf2);color:var(--bt);display:grid;place-items:center}
+.micS.on,.mic.on{background:var(--rec);color:#fff}
+.primary{min-height:52px;border:0;border-radius:14px;background:var(--brand);color:var(--bi);font-size:16px;font-weight:600}
+.primary:active{filter:brightness(.92)}.primary:disabled{opacity:.6}
+.note{min-height:20px;color:var(--mute);font-size:13.5px;text-align:center}
+.dock{position:sticky;bottom:0;background:var(--surf);border-top:1px solid var(--line);padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+.pill{display:flex;align-items:center;justify-content:center;gap:8px;min-height:24px;color:var(--mute);font-size:13.5px;text-align:center}
+.pill.live{color:var(--rec);font-weight:500}
+.eq{display:none;gap:3px;align-items:center;height:13px}.pill.live .eq{display:flex}
 .eq i{width:3px;height:100%;border-radius:2px;background:var(--rec);animation:eq 1s ease-in-out infinite}
 .eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}
 @keyframes eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
-.bar{display:grid;grid-template-columns:1fr 1fr auto 1fr 1fr;align-items:end;margin-top:2px}
+.bar{display:grid;grid-template-columns:1fr 1fr auto 1fr 1fr;align-items:end}
 .tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px;border:0;background:none;color:var(--mute);font-size:12px;font-weight:500}
-.tool .ic{width:42px;height:42px;padding:10px;border-radius:15px;background:var(--soft);color:var(--bt)}
-.tool:active{color:var(--ink)}
-.mic{position:relative;width:76px;height:76px;margin:-22px 6px 0;border-radius:50%;border:4px solid var(--surf);background:var(--brand);color:var(--bi);display:grid;place-items:center;box-shadow:0 8px 24px rgba(20,184,166,.35);transition:transform .15s,background .2s}
-.mic:active{transform:scale(.94)}
-.mic .ic{width:32px;height:32px}.mic .i-stop{display:none}
-.mic.on{background:var(--rec);color:#fff;box-shadow:0 6px 18px rgba(255,90,95,.4)}
-.mic.on .i-mic{display:none}.mic.on .i-stop{display:block}
+.tool .ic{width:42px;height:42px;padding:10px;border-radius:14px;background:var(--surf2);color:var(--bt)}
+.mic{position:relative;width:68px;height:68px;margin:-22px 8px 0;border-radius:50%;border:4px solid var(--surf);background:var(--brand);color:var(--bi);display:grid;place-items:center;transition:transform .15s}
+.mic:active{transform:scale(.94)}.mic:disabled,.micS:disabled{opacity:.45}
+.mic .ic{width:30px;height:30px}.mic .i-stop,.micS .i-stop{display:none}
+.mic.on .i-mic,.micS.on .i-mic{display:none}.mic.on .i-stop,.micS.on .i-stop{display:block}
 .mic.on::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--rec);animation:ring 1.5s ease-out infinite}
-@keyframes ring{from{transform:scale(1);opacity:.7}to{transform:scale(1.45);opacity:0}}
-.mic:disabled{opacity:.45}
+@keyframes ring{from{transform:scale(1);opacity:.7}to{transform:scale(1.4);opacity:0}}
 @media(prefers-reduced-motion:reduce){.mic.on::after,.eq i{animation:none}}
 #scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 #scrim.show{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;background:var(--surf);border-radius:24px 24px 0 0;padding:8px 8px calc(12px + env(safe-area-inset-bottom,0px));max-height:75vh;overflow:auto;transform:translateY(105%);visibility:hidden;transition:transform .25s,visibility .25s;z-index:30}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;background:var(--surf);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:8px 8px calc(12px + env(safe-area-inset-bottom,0px));max-height:75vh;overflow:auto;transform:translateY(105%);visibility:hidden;transition:transform .25s,visibility .25s;z-index:30}
 .sheet.open{transform:none;visibility:visible}
 .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:4px auto 8px}
 .row{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:0 14px;border:0;border-radius:12px;background:none;font-size:16px;text-align:left}
-.row:active{background:var(--soft)}.row.danger{color:var(--rec)}
+.row .ic{color:var(--bt)}.row:active{background:var(--surf2)}.row.danger,.row.danger .ic{color:var(--rec)}
 .sh-head{display:flex;align-items:center;justify-content:space-between;padding:0 8px 4px 14px}
 .sh-head h2{margin:0;font-size:17px;font-weight:600}
-.sh-head .icon{color:var(--ink)}
-.note{display:flex;align-items:center;gap:4px;padding:10px 6px 10px 14px;border-top:1px solid var(--line)}
+.note-i{display:flex;align-items:center;gap:4px;padding:10px 6px 10px 14px;border-top:1px solid var(--line)}
 .nt{flex:1;min-width:0}.nt p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nt small{color:var(--mute);font-size:12px}
 .link{min-height:44px;padding:0 10px;border:0;background:none;color:var(--bt);font-size:14px;font-weight:500}.link.del{color:var(--rec)}
 .empty{padding:20px 14px 28px;color:var(--mute);font-size:14px}
-#toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40;white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40;white-space:nowrap}
 #toast.show{opacity:1}
 </style>
-<script>window.VTT_API=window.Capacitor?'https://storied-papayawhip-lark-56.hostingersite.com':'';</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -90,29 +105,48 @@ main{position:relative;flex:1;display:flex;flex-direction:column;gap:14px;margin
 <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
-<symbol id="i-fix" viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
-<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+<symbol id="i-lang" viewBox="0 0 24 24"><path d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c-1 4-3.5 7-7 9M13 21l4-9 4 9M14.5 18h5"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
 </defs></svg>
 
-<header class="top">
+<header class="appbar">
 <div class="brand"><span class="mark"><svg class="ic"><use href="#i-mic"/></svg></span><h1>Voice to Text</h1></div>
 <button class="icon" id="notesBtn" aria-label="Saved notes"><svg class="ic"><use href="#i-notes"/></svg><span class="badge" id="badge" hidden>0</span></button>
 </header>
 
-<main>
+<nav class="tabs" role="tablist" aria-label="Mode">
+<button role="tab" id="tabD" aria-selected="true" aria-controls="vDictate"><svg class="ic"><use href="#i-mic"/></svg>Dictate</button>
+<button role="tab" id="tabT" aria-selected="false" aria-controls="vTr"><svg class="ic"><use href="#i-lang"/></svg>Translate</button>
+</nav>
+
+<section class="view" id="vDictate" aria-label="Dictate">
 <div class="warn" id="warn" hidden>Voice typing isn’t supported in this browser. Open this page in Google Chrome or Microsoft Edge.</div>
 <div class="seg" role="radiogroup" aria-label="Speech language">
-<button role="radio" aria-checked="true" data-l="en-US" data-d="ltr" data-c="en" data-n="English">English</button>
-<button role="radio" aria-checked="false" data-l="ur-PK" data-d="rtl" data-c="ur" data-n="Urdu">اردو</button>
-<button role="radio" aria-checked="false" data-l="sd-PK" data-d="rtl" data-c="sd" data-n="Sindhi">سنڌي</button>
+<button role="radio" aria-checked="true" data-k="en">English</button>
+<button role="radio" aria-checked="false" data-k="ur">اردو</button>
 </div>
-<section class="paper" aria-label="Transcript">
-<textarea id="text" lang="en" dir="ltr" placeholder="Your words will appear here."></textarea>
+<div class="card grow">
+<textarea class="txt" id="text" lang="en" dir="ltr" placeholder="Tap the microphone and start speaking."></textarea>
 <div class="foot"><span id="count">0 words</span><span id="langname">English</span></div>
+</div>
 </section>
-</main>
 
-<div class="dock">
+<section class="view" id="vTr" aria-label="Translate" hidden>
+<div class="dirbar"><div class="dl" id="fromL">English</div><button class="swap" id="swap" aria-label="Swap languages"><svg class="ic"><use href="#i-swap"/></svg></button><div class="dl" id="toL">اردو</div></div>
+<div class="card">
+<textarea class="txt tin" id="tin" maxlength="3000" lang="en" dir="ltr" placeholder="Type or speak in English"></textarea>
+<div class="foot"><button class="micS" id="tmic" aria-label="Speak"><svg class="ic i-mic"><use href="#i-mic"/></svg><svg class="ic i-stop"><use href="#i-stop"/></svg></button><span id="tcount">0 / 3000</span><button class="chip quiet" id="tclear">Clear</button></div>
+</div>
+<button class="primary" id="tgo">Translate</button>
+<div class="card grow">
+<div class="outtext ph" id="tout" lang="ur" dir="rtl" aria-live="polite">Translation will appear here.</div>
+<div class="foot"><div class="chips"><button class="chip" id="tcopy"><svg class="ic"><use href="#i-copy"/></svg>Copy</button><button class="chip" id="tshare"><svg class="ic"><use href="#i-share"/></svg>Share</button><button class="chip" id="tgoogle"><svg class="ic"><use href="#i-ext"/></svg>Google Translate</button></div></div>
+</div>
+<div class="note" id="tst" role="status" aria-live="polite"></div>
+</section>
+
+<div class="dock" id="dock">
 <div class="pill" id="pill"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="status" role="status" aria-live="polite">Tap the microphone to speak</span></div>
 <div class="bar">
 <button class="tool" id="copy"><svg class="ic"><use href="#i-copy"/></svg>Copy</button>
@@ -125,10 +159,9 @@ main{position:relative;flex:1;display:flex;flex-direction:column;gap:14px;margin
 
 <div id="scrim"></div>
 <aside class="sheet" id="moreSheet" aria-label="More actions"><div class="grab"></div>
+<button class="row" id="toTr"><svg class="ic"><use href="#i-lang"/></svg>Translate this text</button>
 <button class="row" id="dl"><svg class="ic"><use href="#i-down"/></svg>Download as .txt</button>
 <button class="row" id="gmail"><svg class="ic"><use href="#i-mail"/></svg>Send via Gmail</button>
-<button class="row" id="fix"><svg class="ic"><use href="#i-fix"/></svg>Fix Sindhi spelling (AI)</button>
-<button class="row" id="undo"><svg class="ic"><use href="#i-undo"/></svg>Undo spelling fix</button>
 <button class="row danger" id="clear"><svg class="ic"><use href="#i-trash"/></svg>Clear text</button>
 </aside>
 <aside class="sheet" id="notesSheet" aria-label="Saved notes"><div class="grab"></div>
@@ -139,33 +172,33 @@ main{position:relative;flex:1;display:flex;flex-direction:column;gap:14px;margin
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var ta=$('text'),mic=$('mic'),st=$('status'),pill=$('pill');
+var ta=$('text'),tin=$('tin'),tout=$('tout'),mic=$('mic'),tmic=$('tmic'),st=$('status'),tst=$('tst'),pill=$('pill');
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 var NP=(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())?window.Capacitor.Plugins.SpeechRecognition:null;
-var cur={l:'en-US',d:'ltr',c:'en',n:'English'},rec=null,on=false,base='',notes=[],IDLE='Tap the microphone to speak';
-var SS={conn:null,t:0,raw:'',last:'',base0:'',undo:null};
-if(!SR&&!NP){$('warn').hidden=false;mic.disabled=true}
+var L={en:{l:'en-US',d:'ltr',n:'English'},ur:{l:'ur-PK',d:'rtl',n:'Urdu'}};
+var dk='en',view='d',T=ta,cur=L.en,rec=null,on=false,base='',NF=0,notes=[],lastOut='',tdir={from:'en',to:'ur'};
+var IDLE='Tap the microphone to speak';
+if(!SR&&!NP){$('warn').hidden=false;mic.disabled=true;tmic.disabled=true}
 function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('show')},2200)}
 function count(){var v=ta.value.trim();$('count').textContent=(v?v.split(/\s+/).length:0)+' words'}
-ta.addEventListener('input',count);
-function setOn(v,msg){on=v;mic.classList.toggle('on',v);pill.classList.toggle('live',v);mic.setAttribute('aria-label',v?'Stop recording':'Start recording');st.textContent=msg||(v?'Listening…':IDLE)}
-function stop(msg){setOn(false,msg);clearTimeout(SS.t);
- if(SS.conn){try{SS.conn.close()}catch(x){}SS.conn=null;endSindhi();return}
- try{NP?NP.stop():rec&&rec.stop()}catch(x){}}
-document.querySelectorAll('.seg button').forEach(function(b){b.addEventListener('click',function(){
- if(on)stop();
- document.querySelectorAll('.seg button').forEach(function(x){x.setAttribute('aria-checked','false')});
- b.setAttribute('aria-checked','true');
- cur={l:b.dataset.l,d:b.dataset.d,c:b.dataset.c,n:b.dataset.n};
- ta.dir=cur.d;ta.lang=cur.c;$('langname').textContent=cur.n;document.documentElement.dataset.lang=cur.c})});
-function fresh(){return ta.value?ta.value.replace(/\s*$/,' '):''}
-function start(){
- if(cur.c==='sd')return sstart();
+function tcount(){$('tcount').textContent=tin.value.length+' / 3000'}
+function refresh(){count();tcount()}
+ta.addEventListener('input',count);tin.addEventListener('input',tcount);
+function txt(){return ta.value.trim()}
+function fresh(){return T.value?T.value.replace(/\s*$/,' '):''}
+function setOn(v,msg){on=v;mic.classList.toggle('on',v);tmic.classList.toggle('on',v);
+ var lbl=v?'Stop recording':'Start recording';mic.setAttribute('aria-label',lbl);tmic.setAttribute('aria-label',v?'Stop':'Speak');
+ pill.classList.toggle('live',v&&view==='d');
+ var m=msg||(v?'Listening…':'');
+ if(view==='d')st.textContent=m||IDLE;else tst.textContent=m}
+function stop(msg){setOn(false,msg);try{NP?NP.stop():rec&&rec.stop()}catch(x){}}
+function start(el,lang){
+ T=el;cur=lang;
  if(NP)return nstart();
  rec=new SR();rec.lang=cur.l;rec.continuous=true;rec.interimResults=true;base=fresh();
  rec.onresult=function(e){var fin='',tmp='';
   for(var i=0;i<e.results.length;i++){var r=e.results[i];if(r.isFinal)fin+=r[0].transcript;else tmp+=r[0].transcript}
-  ta.value=base+fin+tmp;count();ta.scrollTop=ta.scrollHeight};
+  T.value=base+fin+tmp;refresh();T.scrollTop=T.scrollHeight};
  rec.onerror=function(e){var m={'not-allowed':'Microphone is blocked. Allow it in browser settings.','service-not-allowed':'Microphone is blocked. Open this page in its own tab.','language-not-supported':'This browser can’t recognize this language.','network':'No internet connection.'};
   if(e.error==='no-speech')return;stop(m[e.error]||'Something went wrong. Try again.')};
  rec.onend=function(){if(on){try{base=fresh();rec.start()}catch(x){stop()}}};
@@ -173,71 +206,69 @@ function start(){
 }
 function nstart(){NP.requestPermissions().then(function(p){
  if(p&&p.speechRecognition==='denied'){setOn(false,'Microphone is off. Allow it in phone settings.');return}
- setOn(true);nloop()}).catch(function(){setOn(false,'Could not get microphone permission.')})}
+ NF=0;setOn(true);nloop()}).catch(function(){setOn(false,'Could not get microphone permission.')})}
 function nloop(){if(!on)return;
  NP.start({language:cur.l,maxResults:1,partialResults:false,popup:false}).then(function(r){
-  var m=r&&r.matches&&r.matches[0];if(m){ta.value=fresh()+m;count();ta.scrollTop=ta.scrollHeight}
-  if(on)setTimeout(nloop,150)}).catch(function(){setOn(false,'This phone can’t recognize '+cur.n+' yet.')})}
-function friendly(e){var n=(e&&e.name)||'';
- if(n==='NotAllowedError'||n==='SecurityError')return 'Microphone permission is off. Allow it in phone settings.';
- if(n==='NotReadableError')return 'Microphone is busy or blocked (NotReadableError). Close other apps using it and try again.';
- return (e&&e.message)?e.message:'Could not start Sindhi voice typing.'}
-var DC={'ऩ':'ن','ऱ':'ر','ऴ':'ل','ॹ':'ز','क':'ڪ','ख':'ک','ग':'گ','घ':'گھ','ङ':'ڱ','च':'چ','छ':'ڇ','ज':'ج','झ':'جھ','ञ':'ڃ','ट':'ٽ','ठ':'ٺ','ड':'ڊ','ढ':'ڍ','ण':'ڻ','त':'ت','थ':'ٿ','द':'د','ध':'ڌ','न':'ن','प':'پ','फ':'ڦ','ब':'ب','भ':'ڀ','म':'م','य':'ي','र':'ر','ल':'ل','ळ':'ل','व':'و','श':'ش','ष':'ش','स':'س','ह':'ھ','\u097B':'ڳ','\u097C':'ڄ','\u097E':'ڏ','\u097F':'ٻ','\u0958':'ق','\u0959':'خ','\u095A':'غ','\u095B':'ز','\u095C':'ڙ','\u095D':'ڙ','\u095E':'ف','\u095F':'ي'};
-var NK={'क':'ق','ख':'خ','ग':'غ','ज':'ز','ड':'ڙ','ढ':'ڙ','फ':'ف','य':'ي'};
-var IV={'अ':'ا','आ':'آ','ऑ':'آ','इ':'ا','ई':'اي','उ':'ا','ऊ':'او','ए':'اي','ऐ':'اي','ओ':'او','औ':'او','ऋ':'ر'};
-var IVH={'अ':'ئ','आ':'ئا','इ':'ئي','ई':'ئي','उ':'ئو','ऊ':'ئو','ए':'ئي','ऐ':'ئي','ओ':'ئو','औ':'ئو'};
-var MT={'ा':'ا','ि':'','ी':'ي','ु':'','ू':'و','े':'ي','ै':'ي','ो':'و','ौ':'و'};
-var WD={'वक्त':'وقت','व\u0958्त':'وقت','कलम':'قلم','कीमत':'قيمت','कबूल':'قبول','कानून':'قانون','कौम':'قوم','अल्लाह':'الله','दुनिया':'دنيا','सलाम':'سلام','इन्सान':'انسان','इंसान':'انسان','मुहब्बत':'محبت','मोहब्बत':'محبت','जिन्दगी':'زندگي','जिंदगी':'زندگي','खबर':'خبر','शहर':'شھر','मुल्क':'ملڪ','खुदा':'خدا','वतन':'وطن','में':'۾','गलत':'غلط','अल्फाज':'الفاظ','अल्फाज़':'الفاظ','लफ्ज':'لفظ','लफ़्ज़':'لفظ','लफ्ज़':'لفظ','अल्फ़ाज़':'الفاظ','तुहां':'توھان','तुम्हां':'توھان','तवां':'توھان','तुवां':'توھان','तव्हाँ':'توھان','आहे':'آھي','आहि':'آھي','आहियां':'آھيان','आहियाँ':'آھيان','आहियूं':'آھيون','आहियूँ':'آھيون','आहियो':'آھيو','आहीं':'آھين','आहिनि':'آھن','आहिन':'آھن','आयां':'آھيان','आयूं':'آھيون','ऐं':'۽','एं':'۽','पोइ':'پوءِ','छा':'ڇا','छो':'ڇو','त':'ته','असीं':'اسين','हू':'ھو','हूंदो':'ھوندو','दुरुस्त':'درست','दरुस्त':'درست','दरस्त':'درست','दुरस्त':'درست','दरुसत':'درست','जरूर':'ضرور','जरूरत':'ضرورت','इल्म':'علم','इलम':'علم','इश्क':'عشق','इबादत':'عبادت','इज्जत':'عزت','आम':'عام','आखिर':'آخر','अक्ल':'عقل','असर':'اثر','सब':'سڀ','हालत':'حالت','हाल':'حال','हक':'حق','हकीकत':'حقيقت','हुकुम':'حڪم','हुकूमत':'حڪومت','सुबह':'صبح','सुबहु':'صبح','सही':'صحيح','सिहत':'صحت','सेहत':'صحت','साफ':'صاف','ताकत':'طاقت','तालीम':'تعليم','मतलब':'مطلب','मालूम':'معلوم','जुल्म':'ظلم','नजर':'نظر','नसीब':'نصيب','दफ्तर':'دفتر','फिक्र':'فڪر','फर्क':'فرق','फायदो':'فائدو','फैसलो':'فيصلو','फैसला':'فيصلو','किताब':'ڪتاب','इजाजत':'اجازت','इजाज़त':'اجازت','मुसीबत':'مصيبت','सबूत':'ثبوت','वजह':'وجھ'};
-function conv(s){
- var o='',i=0,c,n;
- while(i<s.length){c=s[i];n=s[i+1];
-  if(DC[c]!==undefined){if(n==='\u093C'&&NK[c]!==undefined){o+=NK[c];i+=2;continue}o+=DC[c]}
-  else if(IV[c]!==undefined)o+=(o&&IVH[c]!==undefined)?IVH[c]:IV[c];
-  else if(MT[c]!==undefined)o+=MT[c];
-  else if(c==='\u0902')o+='ن';
-  else if(c==='\u0901')o+='ں';
-  else if(c==='\u0903')o+='ھ';
-  else if(c==='\u094D'||c==='\u093C'){}
-  else if(c>='\u0966'&&c<='\u096F')o+='۰۱۲۳۴۵۶۷۸۹'[c.charCodeAt(0)-0x966];
-  else o+=c;
-  i++}
- return o}
-function sd(s){
- if(!/[\u0900-\u097F]/.test(s))return s;
- s=s.replace(/[\u200c\u200d]/g,'').replace(/\u0965/g,'\u0964');
- return s.replace(/[\u0900-\u0963\u0966-\u097F]+/g,function(w){var k=w.replace(/\u093C/g,'');return WD[k]!==undefined?WD[k]:conv(w)}).replace(/\u0964/g,'۔').replace(/,/g,'،').replace(/\?/g,'؟')}
-async function sstart(){
- setOn(true,'Connecting…');
- try{
-  if(NP){try{NP.stop()}catch(x){}await new Promise(function(r){setTimeout(r,300)})}
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Microphone is not available here.');
-  var ts=await navigator.mediaDevices.getUserMedia({audio:true});
-  ts.getTracks().forEach(function(t){t.stop()});
+  NF=0;var m=r&&r.matches&&r.matches[0];if(m){T.value=fresh()+m;refresh();T.scrollTop=T.scrollHeight}
+  if(on)setTimeout(nloop,150)}).catch(function(e){
   if(!on)return;
-  var M=await import('https://cdn.jsdelivr.net/npm/@elevenlabs/client/+esm');
-  var r=await fetch((window.VTT_API||'')+'/api/scribe-token'),j=await r.json();
-  if(!r.ok||!j.token)throw new Error(j.error||'Sindhi service is not reachable.');
-  if(!on)return;
-  var b=fresh();SS.base0=b;SS.raw='';SS.last='';var c=M.Scribe.connect({token:j.token,modelId:'scribe_v3_live',languageCode:'snd',commitStrategy:M.CommitStrategy.VAD,vadSilenceThresholdSecs:0.8,microphone:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
-  SS.conn=c;
-  c.on(M.RealtimeEvents.SESSION_STARTED,function(){if(on)setOn(true)});
-  c.on(M.RealtimeEvents.PARTIAL_TRANSCRIPT,function(d){SS.last=d.text;ta.value=b+sd(d.text);count();ta.scrollTop=ta.scrollHeight});
-  c.on(M.RealtimeEvents.COMMITTED_TRANSCRIPT,function(d){SS.raw+=d.text+' ';SS.last='';b=b+sd(d.text)+' ';ta.value=b;count();ta.scrollTop=ta.scrollHeight});
-  c.on(M.RealtimeEvents.ERROR,function(e){stop(e&&typeof e.error==='string'?e.error:'Sindhi voice typing stopped. Tap the microphone to try again.')});
-  c.on(M.RealtimeEvents.CLOSE,function(){if(on)stop()});
-  SS.t=setTimeout(function(){stop('Stopped after 3 minutes. Tap the microphone to continue.')},180000);
- }catch(e){setOn(false,friendly(e))}
-}
-function fixText(raw,prefix,manual){
- var snap=ta.value;st.textContent='Fixing spelling…';
- return fetch((window.VTT_API||'')+'/api/fix-sindhi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:raw})})
- .then(function(r){return r.json().then(function(j){if(!r.ok||!j.text)throw new Error(j.error||'');return j})})
- .then(function(j){if(ta.value!==snap){st.textContent=IDLE;return}
-  SS.undo=snap;ta.value=(prefix||'')+j.text;count();ta.scrollTop=ta.scrollHeight;st.textContent=IDLE;toast('Spelling fixed')})
- .catch(function(e){st.textContent=IDLE;var m=(e&&e.message)||'';if(/not set up/.test(m)){if(manual)toast('AI spelling fix is not turned on')}else toast('Could not fix spelling')})}
-function endSindhi(){var raw=(SS.raw+' '+SS.last).trim();SS.raw='';SS.last='';if(raw)fixText(raw,SS.base0)}
-mic.addEventListener('click',function(){on?stop():start()});
-function txt(){return ta.value.trim()}
+  var msg=(e&&(e.message||e.errorMessage))||String(e||'');
+  if(/no match|no speech|didn.?t understand|not understand|timeout|timed out|nothing/i.test(msg)){
+   if(NF<8){NF++;setTimeout(nloop,300);return}
+   setOn(false,'No speech heard. Tap the microphone to try again.');return}
+  setOn(false,'Speech engine problem: '+(msg.slice(0,70)||'unknown')+'. Close the app fully and try again.')})}
+mic.addEventListener('click',function(){on?stop():start(ta,L[dk])});
+tmic.addEventListener('click',function(){on?stop():start(tin,L[tdir.from])});
+
+/* dictate language */
+document.querySelectorAll('.seg button').forEach(function(b){b.addEventListener('click',function(){
+ if(on)stop();
+ document.querySelectorAll('.seg button').forEach(function(x){x.setAttribute('aria-checked','false')});
+ b.setAttribute('aria-checked','true');dk=b.dataset.k;
+ ta.dir=L[dk].d;ta.lang=dk;$('langname').textContent=L[dk].n})});
+
+/* views */
+function setView(v){if(on)stop();view=v;
+ $('vDictate').hidden=v!=='d';$('vTr').hidden=v!=='t';$('dock').hidden=v!=='d';
+ $('tabD').setAttribute('aria-selected',v==='d');$('tabT').setAttribute('aria-selected',v==='t');
+ st.textContent=IDLE;tst.textContent=''}
+$('tabD').onclick=function(){setView('d')};$('tabT').onclick=function(){setView('t')};
+
+/* translate */
+function updateDir(){var f=L[tdir.from],t=L[tdir.to];
+ $('fromL').textContent=tdir.from==='en'?'English':'اردو';$('toL').textContent=tdir.to==='en'?'English':'اردو';
+ tin.dir=f.d;tin.lang=tdir.from;tout.dir=t.d;tout.lang=tdir.to;
+ tin.placeholder=tdir.from==='en'?'Type or speak in English':'اردو میں لکھیں یا بولیں'}
+function showOut(t){tout.textContent=t||'Translation will appear here.';tout.classList.toggle('ph',!t)}
+$('swap').onclick=function(){if(on)stop();var f=tdir.from;tdir.from=tdir.to;tdir.to=f;
+ if(lastOut){tin.value=lastOut;lastOut=''}showOut('');updateDir();tcount()};
+$('tclear').onclick=function(){if(on)stop();tin.value='';lastOut='';showOut('');tst.textContent='';tcount()};
+var enc=new TextEncoder();
+function chunk(t){var parts=t.match(/[^.!?۔؟\n]+[.!?۔؟\n]*/g)||[t],out=[],c='';
+ parts.forEach(function(p){
+  while(enc.encode(p).length>420){var cut=p.lastIndexOf(' ',180);if(cut<20)cut=180;if(c){out.push(c);c=''}out.push(p.slice(0,cut));p=p.slice(cut)}
+  if(enc.encode(c+p).length>420){if(c)out.push(c);c=p}else c+=p});
+ if(c.trim())out.push(c);return out}
+async function mm(q,from,to){
+ var r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(q)+'&langpair='+from+'|'+to);
+ var j=await r.json(),t=(j&&j.responseData&&j.responseData.translatedText)||'';
+ if(/MYMEMORY WARNING/i.test(t)||+j.responseStatus===429)throw new Error('limit');
+ if(+j.responseStatus!==200||!t)throw new Error('fail');
+ var d=document.createElement('textarea');d.innerHTML=t;return d.value}
+$('tgo').onclick=async function(){var t=tin.value.trim();if(!t)return toast('Enter some text first');
+ if(on)stop();var b=$('tgo');b.disabled=true;b.textContent='Translating…';tst.textContent='';
+ try{var out=[],ch=chunk(t);for(var i=0;i<ch.length;i++)out.push(await mm(ch[i],tdir.from,tdir.to));
+  lastOut=out.join(' ').trim();showOut(lastOut)}
+ catch(e){tst.textContent=e.message==='limit'?'Today’s free translation limit is used up. Use “Google Translate” below, or try tomorrow.':'Could not translate. Check your internet and try again.'}
+ b.disabled=false;b.textContent='Translate'};
+$('tcopy').onclick=function(){if(!lastOut)return toast('Nothing to copy');
+ (navigator.clipboard?navigator.clipboard.writeText(lastOut):Promise.reject()).then(function(){toast('Copied')},function(){toast('Could not copy')})};
+$('tshare').onclick=function(){if(!lastOut)return toast('Nothing to share');
+ if(navigator.share){navigator.share({title:'Translation',text:lastOut}).catch(function(){})}else{$('tcopy').click()}};
+$('tgoogle').onclick=function(){var t=tin.value.trim();if(!t)return toast('Enter some text first');
+ window.open('https://translate.google.com/?sl='+tdir.from+'&tl='+tdir.to+'&text='+encodeURIComponent(t.slice(0,4000))+'&op=translate','_blank','noopener')};
+
+/* dictate actions */
 $('copy').onclick=function(){if(!txt())return toast('Nothing to copy');
  (navigator.clipboard?navigator.clipboard.writeText(txt()):Promise.reject()).then(function(){toast('Copied')},function(){ta.select();document.execCommand('copy');toast('Copied')})};
 $('share').onclick=function(){if(!txt())return toast('Nothing to share');
@@ -249,24 +280,26 @@ scrim.onclick=closeSheets;$('closeNotes').onclick=closeSheets;
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheets()});
 $('more').onclick=function(){openSheet('moreSheet')};
 $('notesBtn').onclick=function(){openSheet('notesSheet')};
+$('toTr').onclick=function(){closeSheets();if(!txt())return toast('Nothing to translate');
+ tdir.from=dk;tdir.to=dk==='en'?'ur':'en';tin.value=txt().slice(0,3000);lastOut='';showOut('');updateDir();tcount();setView('t')};
 $('dl').onclick=function(){closeSheets();if(!txt())return toast('Nothing to download');if(NP){$('share').click();return}
  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+txt()],{type:'text/plain;charset=utf-8'}));a.download='voice-note-'+Date.now()+'.txt';document.body.appendChild(a);a.click();a.remove()};
 $('gmail').onclick=function(){closeSheets();if(!txt())return toast('Nothing to send');
  window.open('https://mail.google.com/mail/?view=cm&fs=1&su='+encodeURIComponent('Voice note')+'&body='+encodeURIComponent(txt()),'_blank','noopener')};
-$('fix').onclick=function(){closeSheets();if(!txt())return toast('Nothing to fix');fixText(txt(),'',true)};
-$('undo').onclick=function(){closeSheets();if(SS.undo==null)return toast('Nothing to undo');ta.value=SS.undo;SS.undo=null;count()};
 $('clear').onclick=function(){closeSheets();if(on)stop();ta.value='';base='';count()};
+
+/* saved notes */
 function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function persist(){try{localStorage.setItem('vtt-notes',JSON.stringify(notes))}catch(x){}}
 function render(){var b=$('badge');b.hidden=!notes.length;b.textContent=notes.length;
- $('list').innerHTML=notes.length?notes.map(function(n,i){return '<div class="note"><div class="nt"><p dir="auto">'+esc(n.t.slice(0,90))+'</p><small>'+esc(n.n)+' · '+esc(n.when)+'</small></div><button class="link" data-o="'+i+'">Open</button><button class="link del" data-x="'+i+'">Delete</button></div>'}).join(''):'<div class="empty">No saved notes yet. Speak, then tap Save.</div>'}
+ $('list').innerHTML=notes.length?notes.map(function(n,i){return '<div class="note-i"><div class="nt"><p dir="auto">'+esc(n.t.slice(0,90))+'</p><small>'+esc(n.n)+' · '+esc(n.when)+'</small></div><button class="link" data-o="'+i+'">Open</button><button class="link del" data-x="'+i+'">Delete</button></div>'}).join(''):'<div class="empty">No saved notes yet. Speak, then tap Save.</div>'}
 try{notes=JSON.parse(localStorage.getItem('vtt-notes')||'[]')}catch(x){notes=[]}
 $('save').onclick=function(){if(!txt())return toast('Nothing to save');
- notes.unshift({t:txt(),n:cur.n,c:cur.c,d:cur.d,when:new Date().toLocaleDateString()});persist();render();toast('Saved')};
+ notes.unshift({t:txt(),n:L[dk].n,c:dk,d:L[dk].d,when:new Date().toLocaleDateString()});persist();render();toast('Saved')};
 $('list').addEventListener('click',function(e){var o=e.target.dataset.o,x=e.target.dataset.x;
- if(o!==undefined){var n=notes[+o];ta.value=n.t;ta.dir=n.d;ta.lang=n.c;base='';count();closeSheets()}
+ if(o!==undefined){var n=notes[+o];ta.value=n.t;ta.dir=n.d||'ltr';ta.lang=n.c==='ur'?'ur':'en';count();closeSheets();setView('d')}
  if(x!==undefined){notes.splice(+x,1);persist();render()}});
-render();count();
+updateDir();render();refresh();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
 })();
 </script>
